@@ -1,0 +1,13 @@
+{
+  "name": "yt-dlp-dino",
+  "version": "1.0.0",
+  "description": "Refined 8-bit local web UI for yt-dlp supporting video and audio downloads",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('color-scheme');
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        meta.content = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      } catch (_) {}
+    })();
+  </script>
+  <title>YT-DLP DINO — Retro Media Downloader</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="dino-badge" id="header-dino" data-mood="idle" aria-hidden="true">
+          <svg class="dino-svg" viewBox="0 0 20 22" shape-rendering="crispEdges">
+            <!-- Pixel Sparkles (visible on done) -->
+            <g class="dino-sparkles">
+              <rect x="1" y="1" width="2" height="2" />
+              <rect x="17" y="0" width="2" height="2" />
+            </g>
+            <!-- Head & Body -->
+            <g class="dino-body">
+              <rect x="9" y="2" width="8" height="1" />
+              <rect x="8" y="3" width="10" height="5" />
+              <rect x="8" y="8" width="5" height="1" />
+              <rect x="8" y="9" width="8" height="1" />
+              <rect x="6" y="10" width="7" height="2" />
+              <rect x="13" y="11" width="2" height="1" />
+              <rect x="14" y="12" width="1" height="1" />
+              <!-- Tail -->
+              <rect x="1" y="9" width="1" height="3" />
+              <rect x="2" y="11" width="2" height="3" />
+              <rect x="4" y="11" width="2" height="4" />
+              <!-- Torso -->
+              <rect x="5" y="12" width="8" height="4" />
+              <rect x="6" y="16" width="6" height="1" />
+            </g>
+            <!-- Eye -->
+            <rect class="dino-eye" x="10" y="4" width="2" height="2" />
+            <!-- Legs (frame A) -->
+            <g class="dino-legs-a">
+              <rect x="6" y="17" width="2" height="3" />
+              <rect x="6" y="20" width="3" height="1" />
+              <rect x="10" y="17" width="2" height="3" />
+              <rect x="10" y="20" width="3" height="1" />
+            </g>
+            <!-- Legs (frame B - running) -->
+            <g class="dino-legs-b">
+              <rect x="5" y="17" width="2" height="2" />
+              <rect x="4" y="19" width="3" height="1" />
+              <rect x="11" y="17" width="2" height="3" />
+              <rect x="11" y="20" width="3" height="1" />
+            </g>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">YT-DLP DINO</h1>
+          <p class="brand-sub" id="tooling-status">LOCAL MEDIA DECK</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="pixel-btn ghost small" id="open-folder-btn" title="Open download folder in Finder">
+          <svg class="px-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+            <path d="M1 2h4l1 1h5v7H1V2zm1 2v5h8V4H2z"/>
+          </svg>
+          <span class="folder-label" id="header-folder-label">~/Downloads/yt-dlp-dino</span>
+        </button>
+
+        <button type="button" class="pixel-btn ghost icon-toggle" id="theme-toggle" aria-label="Switch color theme" title="Switch between Obsidian Dark and Cream Light">
+          <span class="theme-opt theme-opt-to-cream">
+            <svg class="px-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="5" y="1" width="2" height="1"/>
+              <rect x="5" y="10" width="2" height="1"/>
+              <rect x="1" y="5" width="1" height="2"/>
+              <rect x="10" y="5" width="1" height="2"/>
+              <rect x="2" y="2" width="1" height="1"/>
+              <rect x="9" y="2" width="1" height="1"/>
+              <rect x="2" y="9" width="1" height="1"/>
+              <rect x="9" y="9" width="1" height="1"/>
+              <rect x="4" y="4" width="4" height="4"/>
+            </svg>
+            <span class="toggle-text">CREAM</span>
+          </span>
+          <span class="theme-opt theme-opt-to-dark">
+            <svg class="px-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <path d="M5 1h3v1H6v2H5v4h1v2h2v1H5v-1H3V8H2V4h1V2h2V1z"/>
+            </svg>
+            <span class="toggle-text">DARK</span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-stack">
+      <!-- Primary Deck Card -->
+      <section class="pixel-card deck-card" aria-label="Download setup">
+        <!-- URL Input Row -->
+        <form id="preview-form" class="url-bar" novalidate>
+          <label for="url-input" class="sr-only">Video or audio URL</label>
+          <div class="url-input-wrap">
+            <span class="url-prompt" aria-hidden="true">&gt;</span>
+            <input
+              id="url-input"
+              name="url"
+              type="url"
+              class="url-input"
+              placeholder="Paste YouTube, Vimeo, TikTok, SoundCloud, X URL..."
+              autocomplete="off"
+              spellcheck="false"
+              required
+            >
+            <button type="button" class="inline-action" id="paste-btn" title="Paste URL from clipboard">PASTE</button>
+            <button type="button" class="inline-action hidden" id="clear-url-btn" title="Clear URL" aria-label="Clear URL">✕</button>
+          </div>
+          <button type="submit" class="pixel-btn secondary" id="fetch-btn">
+            <span class="btn-label">PREVIEW</span>
+          </button>
+        </form>
+
+        <!-- Inline status / error banner -->
+        <div id="form-feedback" class="feedback-banner hidden" role="status" aria-live="polite"></div>
+
+        <!-- Live Preview Card -->
+        <div id="preview-panel" class="preview-panel hidden" aria-live="polite">
+          <div class="preview-thumb-wrap">
+            <img id="preview-thumb" class="preview-thumb" alt="Media thumbnail" loading="lazy">
+            <span id="preview-duration" class="thumb-badge hidden"></span>
+            <span id="preview-source" class="source-badge"></span>
+          </div>
+          <div class="preview-meta">
+            <h2 id="preview-title" class="preview-title"></h2>
+            <p id="preview-channel" class="preview-channel"></p>
+            <div class="preview-tags" id="preview-tags"></div>
+            <label id="playlist-toggle-wrap" class="pixel-checkbox hidden">
+              <input type="checkbox" id="playlist-checkbox">
+              <span>Download entire playlist (instead of single item)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Preview Loading Skeleton -->
+        <div id="preview-loading" class="preview-loading hidden" aria-live="polite">
+          <span class="loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>SCANNING MEDIA STREAM &amp; FORMATS...</span>
+        </div>
+
+        <hr class="pixel-divider">
+
+        <!-- Format & Quality Picker -->
+        <div class="controls-grid">
+          <!-- Mode Switcher -->
+          <div class="control-block">
+            <div class="control-header">
+              <span class="control-label">MEDIA TYPE</span>
+              <span class="control-hint" id="mode-hint">Video + Audio</span>
+            </div>
+            <div class="mode-tabs" role="tablist" aria-label="Media type">
+              <button type="button" role="tab" aria-selected="true" class="mode-tab active" data-mode="video" id="tab-video">
+                <svg class="px-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                  <path d="M1 2h10v8H1V2zm1 1v6h8V3H2zm3 1h1v1h1v1H6v1H5V4z"/>
+                </svg>
+                <span>VIDEO</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="mode-tab" data-mode="audio" id="tab-audio">
+                <svg class="px-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                  <path d="M5 2h5v2H6v5H3V7h2V2zm4 2h1v4H8V6h1V4z"/>
+                </svg>
+                <span>AUDIO</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Format Chips -->
+          <div class="control-block">
+            <div class="control-header">
+              <span class="control-label">OUTPUT FORMAT</span>
+              <span class="control-hint" id="format-hint">Universal H.264</span>
+            </div>
+            <div class="chip-grid" id="format-chips" role="radiogroup" aria-label="Output format"></div>
+          </div>
+
+          <!-- Quality Selector -->
+          <div class="control-block">
+            <div class="control-header">
+              <span class="control-label" id="quality-label">RESOLUTION</span>
+              <span class="control-hint" id="quality-hint">Highest available</span>
+            </div>
+            <div class="chip-grid quality-grid" id="quality-chips" role="radiogroup" aria-label="Quality"></div>
+          </div>
+        </div>
+
+        <!-- Collapsible Extra Options -->
+        <details class="options-drawer" id="options-drawer">
+          <summary class="options-summary">
+            <span class="summary-caret" aria-hidden="true">▸</span>
+            <span>OUTPUT FOLDER &amp; OPTIONS</span>
+            <span class="summary-path" id="drawer-path-preview"></span>
+          </summary>
+
+          <div class="options-body">
+            <div class="option-row">
+              <label for="folder-input" class="option-label">SAVE FOLDER</label>
+              <div class="folder-controls">
+                <input id="folder-input" type="text" class="text-input" spellcheck="false" autocomplete="off">
+                <button type="button" class="pixel-btn ghost small" id="browse-folder-btn">BROWSE</button>
+                <button type="button" class="pixel-btn secondary small" id="save-folder-btn">APPLY</button>
+              </div>
+            </div>
+
+            <div class="option-row">
+              <label for="filename-input" class="option-label">CUSTOM FILENAME <span class="muted">(optional)</span></label>
+              <input id="filename-input" type="text" class="text-input" placeholder="Leave blank to use original title" autocomplete="off">
+            </div>
+
+            <div class="option-row">
+              <label for="cookies-select" class="option-label">BROWSER COOKIES <span class="muted">(for age-gated / sign-in / private videos)</span></label>
+              <select id="cookies-select" class="text-input">
+                <option value="">Off (default)</option>
+                <option value="chrome">Google Chrome</option>
+                <option value="safari">Safari</option>
+                <option value="firefox">Firefox</option>
+                <option value="arc">Arc</option>
+                <option value="brave">Brave</option>
+                <option value="edge">Microsoft Edge</option>
+              </select>
+            </div>
+
+            <div class="option-row" id="subtitles-row">
+              <label class="pixel-checkbox">
+                <input type="checkbox" id="subtitles-checkbox">
+                <span>Embed English subtitles when available (MP4 / MKV / WEBM)</span>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Primary Download Action -->
+        <div class="action-bar">
+          <button type="button" class="pixel-btn primary download-cta" id="download-btn">
+            <svg class="px-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <path d="M5 1h2v5h2v1H8v1H7v1H5V8H4V7H3V6h2V1zM2 10h8v1H2v-1z"/>
+            </svg>
+            <span id="download-btn-label">DOWNLOAD MP4 (BEST)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Active / Recent Session Downloads -->
+      <section class="pixel-card section-card hidden" id="jobs-section" aria-label="Active downloads">
+        <div class="section-header">
+          <h2 class="section-title">ACTIVE DECK</h2>
+          <span class="section-count" id="jobs-count">0</span>
+        </div>
+        <div id="jobs-list" class="jobs-list"></div>
+      </section>
+
+      <!-- Download History -->
+      <section class="pixel-card section-card" id="history-section" aria-label="Download history">
+        <div class="section-header">
+          <h2 class="section-title">RECENT LOOT</h2>
+          <div class="section-header-right">
+            <span class="section-count" id="history-count">0</span>
+            <button type="button" class="text-link hidden" id="clear-history-btn">CLEAR LIST</button>
+          </div>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="empty-state">No downloads yet. Drop a link above and let Dino fetch it.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>POWERED BY YT-DLP + FFMPEG</span>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <span>RUNS 100% LOCALLY ON YOUR MAC</span>
+    </footer>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
